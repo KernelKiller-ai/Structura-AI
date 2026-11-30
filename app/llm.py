@@ -170,7 +170,7 @@ def _call_llm(mode: str, doc_type: DocType, text: str, schema: dict) -> dict:
         )
         completion = client.chat.completions.create(
             model=os.getenv("OPENAI_MODEL") or "openai/gpt-oss-20b",
-            temperature=0.2,
+            temperature=0.0,
             top_p=0.7,
             max_tokens=1024,
             stream=False,

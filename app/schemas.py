@@ -65,6 +65,28 @@ class GeneralData(BaseModel):
     line_items: list[dict[str, Any]] = Field(default_factory=list)
 
 
+class PiiRedactionCounts(BaseModel):
+    aadhaar: int = 0
+    pan: int = 0
+    phone: int = 0
+    email: int = 0
+
+
+class ExtractionResponse(BaseModel):
+    filename: str
+    doc_type: DocType
+    mode: str
+    pages: int
+    data: dict[str, Any]
+    custom_fields: list[str] = Field(default_factory=list)
+    provider_used: str
+    model_used: str
+    latency_ms: float
+    field_status: dict[str, Any] = Field(default_factory=dict)
+    pii_redacted_counts: PiiRedactionCounts = Field(default_factory=PiiRedactionCounts)
+    redact_pii: bool = False
+
+
 SCHEMAS: dict[DocType, type[BaseModel]] = {
     DocType.invoice: InvoiceData,
     DocType.resume: ResumeData,

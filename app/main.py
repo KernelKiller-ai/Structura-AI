@@ -10,14 +10,14 @@ from typing import Literal
 
 import pdfplumber
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 load_dotenv()
 
-from . import llm
+from . import llm, pii
 from .database import STORAGE_ENABLED, ZERO_RETENTION_MODE
 from .legal import LEGAL_PAGES, render_legal_page_html
 from .schemas import DocType, validate_data
@@ -107,6 +107,8 @@ def extract_text(
     filename: str,
     pages: int,
     custom_fields: list[str] | None = None,
+    pii_redacted_counts: dict[str, int] | None = None,
+    redact_pii: bool = False,
 ) -> dict:
     try:
         result, metadata = llm.extract(doc_type, text, custom_fields)
@@ -124,6 +126,8 @@ def extract_text(
         "pages": pages,
         "data": data,
         "custom_fields": custom_fields or [],
+        "redact_pii": redact_pii,
+        "pii_redacted_counts": pii_redacted_counts or {"aadhaar": 0, "pan": 0, "phone": 0, "email": 0},
         **metadata,
     }
 
@@ -242,6 +246,7 @@ def extract(
     file: UploadFile = File(...),
     doc_type: str = Form("auto"),
     custom_fields: str | None = Form(None),
+    redact_pii: bool = Form(False),
 ):
     check_extract_rate_limit(request)
     fields = parse_custom_fields(custom_fields)
@@ -273,6 +278,9 @@ def extract(
 
     if not text.strip():
         raise HTTPException(422, "No selectable text found. Scanned PDFs need OCR first.")
+    pii_counts = {"aadhaar": 0, "pan": 0, "phone": 0, "email": 0}
+    if redact_pii:
+        text, pii_counts = pii.redact_pii(text)
     if doc_type in ("auto", "custom"):
         selected_type = llm.detect_doc_type(text) if doc_type == "auto" else DocType.general
     else:
@@ -280,7 +288,15 @@ def extract(
             selected_type = DocType(doc_type)
         except ValueError:
             raise HTTPException(422, "Unsupported document type.")
-    return extract_text(selected_type, text, name, pages, fields)
+    return extract_text(
+        selected_type,
+        text,
+        name,
+        pages,
+        fields,
+        pii_redacted_counts=pii_counts,
+        redact_pii=redact_pii,
+    )
 
 
 @app.get("/api/samples")
@@ -297,19 +313,29 @@ def list_samples():
 
 
 @app.post("/api/extract/sample/{sample_name}")
-def extract_sample(sample_name: str, request: Request):
+def extract_sample(
+    sample_name: str,
+    request: Request,
+    redact_pii: bool = Query(False),
+):
     check_extract_rate_limit(request)
     sample = SAMPLES.get(sample_name)
     if not sample:
         raise HTTPException(404, "Sample document not found.")
+    sample_text = sample["text"]
+    pii_counts = {"aadhaar": 0, "pan": 0, "phone": 0, "email": 0}
+    if redact_pii:
+        sample_text, pii_counts = pii.redact_pii(sample_text)
     result = extract_text(
         sample["doc_type"],
-        sample["text"],
+        sample_text,
         sample["filename"],
         1,
         sample["custom_fields"],
+        pii_redacted_counts=pii_counts,
+        redact_pii=redact_pii,
     )
-    result["preview"] = sample["text"]
+    result["preview"] = sample_text
     return result
 
 
