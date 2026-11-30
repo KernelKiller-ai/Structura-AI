@@ -107,11 +107,18 @@ input,textarea,select{color-scheme:dark}
     <div class="panel p-4 sm:p-5">
       <div id="upload-schema-zone" class="rounded-xl">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <label for="preset" class="text-xs font-medium text-[#9ea6b5]">Document type</label>
-            <select id="preset" class="rounded-lg border border-[#303643] bg-[#151922] px-3 py-2 text-xs outline-none focus:border-[#8198ed]">
-              <option value="auto">Auto-detect</option><option value="invoice">GST invoice</option><option value="resume">Resume</option><option value="receipt">Receipt</option><option value="general">General</option><option value="custom">Custom schema</option>
-            </select>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2">
+              <label for="preset" class="text-xs font-medium text-[#9ea6b5]">Document type</label>
+              <select id="preset" class="rounded-lg border border-[#303643] bg-[#151922] px-3 py-2 text-xs outline-none focus:border-[#8198ed]">
+                <option value="auto">Auto-detect</option><option value="invoice">GST invoice</option><option value="resume">Resume</option><option value="receipt">Receipt</option><option value="general">General</option><option value="custom">Custom schema</option>
+              </select>
+            </div>
+            <label for="redact-pii" class="flex cursor-pointer select-none items-center gap-2 rounded-lg border border-[#283631] bg-[#0f1714] px-3 py-1.5 text-[11px] font-medium text-[#a5dfc0] transition hover:border-[#3c6352]" title="Mask Aadhaar, PAN, phone numbers, and emails in volatile RAM before sending text to Groq/Gemini">
+              <input id="redact-pii" type="checkbox" class="peer sr-only">
+              <span class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-[#242c38] transition peer-checked:bg-[#34d399] after:ml-0.5 after:h-3 after:w-3 after:rounded-full after:bg-[#e8ebf2] after:transition-transform peer-checked:after:translate-x-3"></span>
+              <span>Auto-Redact PII in RAM (Aadhaar, PAN, Phone, Email)</span>
+            </label>
           </div>
           <button id="custom-toggle" class="text-xs text-[#aebcff] hover:text-white">＋ Custom fields</button>
         </div>
@@ -153,6 +160,7 @@ input,textarea,select{color-scheme:dark}
     <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
       <div><div class="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[.15em] text-[#727b8a]"><span class="h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>Stateless extraction complete</div><h2 id="result-title" class="max-w-[70vw] truncate text-xl font-semibold tracking-[-.03em] text-[#e9ecf3]"></h2><p id="result-subtitle" class="mt-1 text-xs text-[#858d9b]"></p></div>
       <div class="workspace-actions flex flex-wrap items-center gap-2">
+        <span id="pii-badge" class="mono hidden rounded-lg border border-[#2a493c] bg-[#0f1d17] px-2.5 py-2 text-[10px] text-[#7ee8b7]"></span>
         <span id="telemetry" class="mono rounded-lg border border-[#25342e] bg-[#111914] px-2.5 py-2 text-[10px] text-[#96d8b8]">—</span>
         <button id="save-btn" class="btn-quiet rounded-lg px-3 py-2 text-xs font-medium text-[#c7ccda]">Save edits to session</button>
         <button id="print-btn" class="btn-quiet rounded-lg px-3 py-2 text-xs font-medium text-[#c7ccda]" onclick="window.print()">Print report</button>
@@ -327,6 +335,8 @@ function recordSessionEntry(item){
     model_used:item.model_used||"—",
     latency_ms:item.latency_ms||0,
     field_status:item.field_status||{},
+    redact_pii:Boolean(item.redact_pii),
+    pii_redacted_counts:item.pii_redacted_counts||{aadhaar:0,pan:0,phone:0,email:0},
     preview:item.preview||"",
     created_at:item.created_at||new Date().toISOString()
   };
@@ -367,10 +377,14 @@ function upload(file){
   currentFile=file;
   const form=new FormData();form.append("file",file);
   const preset=$("#preset").value;form.append("doc_type",preset);
+  form.append("redact_pii",$("#redact-pii")?.checked?"true":"false");
   if(customFields.length)form.append("custom_fields",JSON.stringify(customFields));
   runExtraction(async()=> (await api("/api/extract",{method:"POST",body:form})).json(),{file});
 }
-function runSample(name){runExtraction(async()=> (await api(`/api/extract/sample/${encodeURIComponent(name)}`,{method:"POST"})).json(),{sample:true})}
+function runSample(name){
+  const redact=$("#redact-pii")?.checked?"true":"false";
+  runExtraction(async()=> (await api(`/api/extract/sample/${encodeURIComponent(name)}?redact_pii=${redact}`,{method:"POST"})).json(),{sample:true});
+}
 function statusBadge(key){const status=state.field_status?.[key]?.status||"missing";const good=status==="verified";return `<span class="rounded-full border ${good?"border-[#254533] bg-[#102018] text-[#80d5a9]":"border-[#41404a] bg-[#1a1b22] text-[#a1a5b0]"} px-2 py-0.5 text-[9px]">${good?"Verified":"Missing"}</span>`}
 function renderStructured(){
   const entries=Object.entries(state.data||{}), lineKeys=["line_items","items"];
@@ -388,16 +402,31 @@ function renderPreview(preview){
   else{const sample=preview?.text||state.preview||"";$("#preview-label").textContent=sample.startsWith("Session extraction")?"SESSION SNAPSHOT":"SAMPLE TEXT";$("#preview-content").innerHTML=`<div class="h-full overflow-auto p-6"><div class="mx-auto max-w-[440px] rounded-md border border-[#2b303a] bg-[#f7f6f1] p-7 text-[#2a2d32] shadow-xl"><div class="mb-5 flex items-center justify-between border-b border-[#d6d5ce] pb-3"><span class="text-[10px] font-bold uppercase tracking-[.15em]">Document preview</span><span class="mono text-[9px] text-[#72757b]">DOC / LOCAL</span></div><pre class="whitespace-pre-wrap font-mono text-[10px] leading-5">${esc(sample)}</pre></div></div>`}
 }
 function renderSnippets(){
-  const base=location.origin, docType=state.doc_type||"auto";
-  const curl=`curl -X POST "${base}/api/extract" \\\n  -F "file=@document.pdf" \\\n  -F "doc_type=${docType}"${state.custom_fields?.length?` \\\n  -F 'custom_fields=${JSON.stringify(state.custom_fields)}'`:""}`;
-  const py=`import requests\n\nwith open("document.pdf", "rb") as pdf:\n    response = requests.post(\n        "${base}/api/extract",\n        files={"file": pdf},\n        data={"doc_type": "${docType}"${state.custom_fields?.length?`, "custom_fields": ${JSON.stringify(JSON.stringify(state.custom_fields))}`:""}},\n    )\nresponse.raise_for_status()\nprint(response.json())`;
+  const base=location.origin, docType=state.doc_type||"auto", redact=Boolean(state.redact_pii);
+  const curl=`curl -X POST "${base}/api/extract" \\\n  -F "file=@document.pdf" \\\n  -F "doc_type=${docType}"${redact?` \\\n  -F "redact_pii=true"`:""}${state.custom_fields?.length?` \\\n  -F 'custom_fields=${JSON.stringify(state.custom_fields)}'`:""}`;
+  const py=`import requests\n\nwith open("document.pdf", "rb") as pdf:\n    response = requests.post(\n        "${base}/api/extract",\n        files={"file": pdf},\n        data={"doc_type": "${docType}"${redact?`, "redact_pii": "true"`:""}${state.custom_fields?.length?`, "custom_fields": ${JSON.stringify(JSON.stringify(state.custom_fields))}`:""}},\n    )\nresponse.raise_for_status()\nprint(response.json())`;
   $("#curl-snippet").textContent=curl;$("#python-snippet").textContent=py;
+}
+function renderPiiBadge(){
+  const badge=$("#pii-badge");
+  if(!badge)return;
+  if(!state?.redact_pii){badge.classList.add("hidden");badge.textContent="";return}
+  const counts=state.pii_redacted_counts||{};
+  const labelsMap={aadhaar:"Aadhaar",pan:"PAN",phone:"Phone",email:"Email"};
+  const activeParts=Object.entries(labelsMap)
+    .map(([k,label])=>counts[k]?`${label}: ${counts[k]}`:null)
+    .filter(Boolean);
+  const total=Object.values(counts).reduce((sum,n)=>sum+Number(n||0),0);
+  badge.textContent=total
+    ?`PII Masked in RAM: ${total} (${activeParts.join(", ")})`
+    :"PII Masking Active · 0 PII matched";
+  badge.classList.remove("hidden");
 }
 function renderResult(preview){
   $("#result-title").textContent=state.filename||"Extracted document";
   $("#result-subtitle").textContent=`${labels[state.doc_type]||state.doc_type} · ${state.pages||1} page${(state.pages||1)===1?"":"s"} · ${state.provider_used||state.mode||"—"}`;
   $("#telemetry").textContent=`${state.provider_used||state.mode||"—"} • ${state.model_used||"—"} • ${Math.round(state.latency_ms||0)}ms`;
-  renderPreview(preview);renderStructured();renderSnippets();
+  renderPiiBadge();renderPreview(preview);renderStructured();renderSnippets();
   $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="structured"));
   ["structured","json","api"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!=="structured"));
 }

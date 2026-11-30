@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from reportlab.pdfgen import canvas
 
-from app import database, llm
+from app import database, llm, pii
 from app.main import app, reset_extract_rate_limit
 from app.schemas import DocType
 
@@ -311,3 +311,85 @@ def test_sample_endpoints_return_extractions(client):
     assert payload["data"]["order_number"] == "PO-2025-7781"
     assert "provider_used" in payload and "latency_ms" in payload
     assert client.post("/api/extract/sample/unknown").status_code == 404
+
+
+def test_pii_redactor_masks_indian_and_global_identifiers():
+    raw = (
+        "Candidate: Priya Nair\n"
+        "Aadhaar: 4123 8910 5542\n"
+        "PAN: ABCDE1234F\n"
+        "GSTIN: 27AABCU9603R1ZM\n"
+        "Phone: +91 98765 43210 | Intl: +1 415 555 0184\n"
+        "Email: priya.nair@enterprise.co.in\n"
+    )
+    masked, counts = pii.redact_pii(raw)
+    assert "[REDACTED_AADHAAR]" in masked and "4123 8910 5542" not in masked
+    assert "[REDACTED_PAN]" in masked and "ABCDE1234F" not in masked
+    assert "[REDACTED_PHONE]" in masked and "98765 43210" not in masked and "415 555 0184" not in masked
+    assert "[REDACTED_EMAIL]" in masked and "priya.nair@enterprise.co.in" not in masked
+    # Valid 15-char GSTIN must remain intact (not mistaken for 10-char PAN)
+    assert "27AABCU9603R1ZM" in masked
+    assert counts == {"aadhaar": 1, "pan": 1, "phone": 2, "email": 1}
+
+
+def test_extract_endpoint_redacts_pii_before_llm_invocation(client, monkeypatch):
+    reset_extract_rate_limit()
+    seen_texts = []
+    original_extract = llm.extract
+
+    def spy_extract(doc_type, text, custom_fields=None):
+        seen_texts.append(text)
+        return original_extract(doc_type, text, custom_fields)
+
+    monkeypatch.setattr(llm, "extract", spy_extract)
+
+    doc_lines = [
+        "Rohan Verma",
+        "Aadhaar: 5511-2233-4455",
+        "PAN: BNZPM2501F",
+        "Phone: +91-9811122233",
+        "Email: rohan.verma@acme.in",
+        "Skills: Python, FastAPI",
+    ]
+    pdf_bytes = make_pdf(doc_lines)
+
+    # Toggle ON -> masks in RAM before llm.extract receives text
+    res_masked = client.post(
+        "/api/extract",
+        data={"doc_type": "resume", "redact_pii": "true"},
+        files={"file": ("pii_resume.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert res_masked.status_code == 200
+    body_masked = res_masked.json()
+    assert body_masked["redact_pii"] is True
+    assert body_masked["pii_redacted_counts"] == {"aadhaar": 1, "pan": 1, "phone": 1, "email": 1}
+    sent_to_llm = seen_texts[-1]
+    assert "5511-2233-4455" not in sent_to_llm
+    assert "BNZPM2501F" not in sent_to_llm
+    assert "9811122233" not in sent_to_llm
+    assert "rohan.verma@acme.in" not in sent_to_llm
+    assert "[REDACTED_AADHAAR]" in sent_to_llm
+    assert "[REDACTED_PAN]" in sent_to_llm
+    assert "[REDACTED_PHONE]" in sent_to_llm
+    assert "[REDACTED_EMAIL]" in sent_to_llm
+
+    # Toggle OFF (default) -> raw text preserved and counts are zero
+    res_unmasked = client.post(
+        "/api/extract",
+        data={"doc_type": "resume", "redact_pii": "false"},
+        files={"file": ("raw_resume.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert res_unmasked.status_code == 200
+    body_unmasked = res_unmasked.json()
+    assert body_unmasked["redact_pii"] is False
+    assert body_unmasked["pii_redacted_counts"] == {"aadhaar": 0, "pan": 0, "phone": 0, "email": 0}
+    assert "rohan.verma@acme.in" in seen_texts[-1]
+
+
+def test_pii_ui_toggle_and_privacy_policy_disclosure(client):
+    html = client.get("/").text
+    assert "Auto-Redact PII in RAM (Aadhaar, PAN, Phone, Email)" in html
+    assert 'id="redact-pii"' in html
+
+    privacy = client.get("/privacy").text
+    assert "Optional In-RAM PII Masking before Encrypted LLM Inference (Groq &amp; Google Gemini)" in privacy

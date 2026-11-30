@@ -56,9 +56,10 @@ LEGAL_PAGES: dict[str, dict] = {
                 ],
             },
             {
-                "heading": "3. Real-Time Inference & Encrypted Transit",
+                "heading": "3. Optional In-RAM PII Masking & Encrypted LLM Inference",
                 "paragraphs": [
-                    "Extracted document text is transmitted strictly over encrypted HTTPS/TLS connections to our real-time inference providers (Groq and Google Gemini) solely to fulfill your immediate parsing request.",
+                    "Security Posture: Zero Server Storage • Stateless RAM Processing • Optional In-RAM PII Masking before Encrypted LLM Inference (Groq & Google Gemini).",
+                    "When \"Auto-Redact PII in RAM\" is enabled, Structura AI deterministically masks Indian Aadhaar numbers, PAN cards, phone numbers, and email addresses in volatile RAM prior to transmitting any text over encrypted HTTPS/TLS connections to our inference providers (Groq and Google Gemini).",
                     "Data is submitted strictly for real-time structured extraction without model training on your uploaded documents. No personal user accounts, behavioral tracking cookies, third-party ad pixels, or data monetization practices are used.",
                 ],
             },
@@ -211,7 +212,7 @@ body{{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#e8ebf2}
   <div class="mb-8">
     <div class="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-[#263a31] bg-[#0f1914] px-3.5 py-1.5 text-[11px] font-medium text-[#8be0b8]">
       <span class="h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>
-      Zero-Retention • DPDP Act 2023 Compliant • Files Never Stored
+      Zero Server Storage • Stateless RAM Processing • Optional In-RAM PII Masking before Encrypted LLM Inference (Groq &amp; Google Gemini)
     </div>
     <p class="mono text-[11px] uppercase tracking-[.15em] text-[#8ea4f5]">{escape(page["eyebrow"])}</p>
     <h1 class="mt-2 text-3xl font-semibold tracking-[-.04em] text-[#f2f4fa] sm:text-4xl">{escape(page["title"])}</h1>
