@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<link rel="icon" type="image/png" href="/static/icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1632'/%3E%3Cpath d='M18 16h19l10 10v22H18zM37 16v11h10M24 35h17M24 42h17' fill='none' stroke='%237edbff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Structura AI — Zero-Retention Document Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#10131a;--line:#232833;--muted:#858d9d;--green:#42d392;--blue:#8ba9ff}
+*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#e8ebf2}
+.mono{font-family:"JetBrains Mono",monospace}.grid-bg{background-image:linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px);background-size:34px 34px}
+.panel{background:linear-gradient(150deg,#12161e,#0e1117);border:1px solid var(--line);border-radius:16px}
+.soft-border{border:1px solid var(--line)}.drop-active{border-color:#91a9ff!important;background:#12182a!important}
+.pill{border:1px solid #2a303d;background:#131720;color:#aab1c0}.pill:hover,.pill.selected{border-color:#708df0;color:#e5eaff;background:#171d2d}
+.btn-primary{background:#d9e2ff;color:#151a27}.btn-primary:hover{background:#fff}.btn-quiet{border:1px solid #2a303d;background:#12151c}.btn-quiet:hover{background:#1b202a}
+.tab.active{color:#e6eaff;border-bottom:2px solid #94aaff}.status-dot{box-shadow:0 0 12px #42d39299}
+.drawer{transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}.drawer.open{transform:translateX(0)}
+.overlay{opacity:0;pointer-events:none;transition:opacity .2s}.overlay.open{opacity:1;pointer-events:auto}
+.modal-shell{opacity:0;pointer-events:none;transition:opacity .18s ease}.modal-shell.open{opacity:1;pointer-events:auto}
+.tour-backdrop{opacity:0;pointer-events:none;transition:opacity .25s ease}.tour-backdrop.open{opacity:1}
+.tour-spotlight{position:relative!important;z-index:35!important;border-radius:16px;box-shadow:0 0 0 2px #22d3ee,0 0 28px rgba(34,211,238,.28),0 10px 25px -5px rgba(99,102,241,.35)!important;transition:box-shadow .28s ease}
+.rounded-full.tour-spotlight{border-radius:9999px!important}
+.tour-force-flex{display:flex!important}
+.guide-panel{background:rgba(13,17,26,.88);border:1px solid rgba(56,189,248,.28);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.58)}
+.ai-orb{background:radial-gradient(circle at 32% 30%,#a5f3fc,#6366f1 58%,#1e1b4b);box-shadow:0 0 18px rgba(34,211,238,.45),inset 0 0 8px rgba(255,255,255,.35)}
+.guide-panel.speaking .ai-orb{animation:orbGlow 1.5s ease-in-out infinite}
+.wave-bar{width:2.5px;border-radius:999px;background:#67e8f9;transition:height .2s ease,background-color .2s ease}
+.guide-panel.speaking .wave-bar{background:#34d399;animation:wavePulse .85s ease-in-out infinite}
+.guide-panel.speaking .wave-bar:nth-child(2){animation-delay:.15s}
+.guide-panel.speaking .wave-bar:nth-child(3){animation-delay:.3s}
+.guide-panel.speaking .wave-bar:nth-child(4){animation-delay:.45s}
+@keyframes wavePulse{0%,100%{height:4px}50%{height:14px}}
+@keyframes orbGlow{0%,100%{transform:scale(1);box-shadow:0 0 16px rgba(34,211,238,.45)}50%{transform:scale(1.08);box-shadow:0 0 26px rgba(52,211,153,.72)}}
+.step.current .step-dot{background:#d9e2ff;color:#111827}.step.done .step-dot{background:#42d392;color:#062617}
+.skeleton{background:linear-gradient(100deg,#191e27 20%,#252c38 40%,#191e27 60%);background-size:200% 100%;animation:shine 1.3s linear infinite}
+.brand-fallback[hidden]{display:none!important}
+@keyframes shine{to{background-position:-200% 0}}pre{white-space:pre-wrap;word-break:break-word}
+input,textarea,select{color-scheme:dark}
+@media(max-width:900px){.workspace-grid{grid-template-columns:1fr!important}.preview-panel{min-height:320px!important}.main-wrap{padding-left:16px!important;padding-right:16px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  header,footer,#upload-panel,#progress,.workspace-actions,.tab:not(.active),#tab-json,#tab-api,.preview-panel,#toast,#drawer-overlay,#history-drawer,#legal-modal,#guide-controller,#tour-backdrop{display:none!important}
+  #print-brand{display:flex!important}
+  #workspace{display:block!important;margin:0!important}
+  .workspace-grid{display:block!important;min-height:0!important}
+  .panel{background:#fff!important;border:0!important;box-shadow:none!important}
+  #tab-structured{display:block!important;overflow:visible!important}
+  #tab-structured *{color:#111!important}
+  input,textarea{border:0!important;background:transparent!important}
+}
+</style>
+</head>
+<body class="flex min-h-screen flex-col">
+<div class="fixed inset-0 -z-10 grid-bg opacity-40"></div>
+<header class="sticky top-0 z-30 border-b border-[#20242d] bg-[#090b10]/90 backdrop-blur-xl">
+  <div class="mx-auto flex h-[68px] max-w-[1480px] items-center justify-between gap-3 px-6">
+    <a class="flex shrink-0 items-center gap-3" href="/">
+      <img src="/static/logo-dark.png" alt="Structura AI" class="h-9 w-auto max-w-[190px] object-contain" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span hidden class="brand-fallback flex items-center gap-2 text-[15px] font-semibold tracking-[-.03em]"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#141b36" stroke="#394a91"/><path d="M9 7h9l5 5v13H9V7Z" stroke="#91b8ff" stroke-width="1.5"/><path d="M18 7v5h5M12 17h8M12 21h8" stroke="#54dbea" stroke-width="1.5" stroke-linecap="round"/></svg>Structura <span class="text-[#9badf4]">AI</span></span>
+    </a>
+    <div class="flex items-center gap-2.5">
+      <div class="hidden items-center gap-2 rounded-full border border-[#263a31] bg-[#0f1914] px-3 py-1.5 text-[11px] font-medium text-[#8ee2ba] xl:flex" title="Stateless volatile RAM processing aligned with India's DPDP Act, 2023">
+        <span class="status-dot h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>
+        <span>Zero-Retention • DPDP Act 2023 Compliant • Files Never Stored</span>
+      </div>
+      <div id="provider-status-badge" class="hidden items-center gap-2 rounded-full border border-[#26332f] bg-[#101814] px-3 py-1.5 text-[11px] text-[#9cbcac] sm:flex">
+        <span class="status-dot h-1.5 w-1.5 rounded-full bg-[#42d392]"></span><span id="system-status">Groq + Gemini Failover Ready</span>
+      </div>
+      <button id="start-tour-btn" type="button" class="flex items-center gap-1.5 rounded-lg border border-[#264152] bg-[#0f1924] px-3 py-2 text-xs font-medium text-[#8ee3f8] transition hover:border-[#38bdf8] hover:bg-[#142333]" title="Launch the interactive 5-step AI Guided Product Tour">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#22d3ee]"></span>
+        <span>Start AI Tour</span>
+      </button>
+      <button id="clear-session-header" class="btn-quiet flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[#eab0b5] hover:border-[#63323a] hover:bg-[#231418]" title="Discard all client-side session history">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5L11 4.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="hidden sm:inline">Clear Session</span>
+      </button>
+      <button id="history-toggle" class="btn-quiet flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#c2c7d2]">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Session <span id="history-count" class="rounded-md bg-[#252a34] px-1.5 py-0.5 text-[10px] text-[#cbd1de]">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main-wrap mx-auto w-full max-w-[1480px] flex-1 px-6 pb-16 pt-10">
+  <div id="print-brand" class="mb-8 hidden items-center">
+    <img src="/static/logo-light.png" alt="Structura AI" class="h-9 w-auto max-w-[220px] object-contain" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+    <span hidden class="brand-fallback flex items-center gap-2 text-xl font-bold text-slate-900"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#eef2ff" stroke="#6366f1"/><path d="M9 7h9l5 5v13H9V7Z" stroke="#4338ca" stroke-width="1.5"/><path d="M18 7v5h5M12 17h8M12 21h8" stroke="#0891b2" stroke-width="1.5" stroke-linecap="round"/></svg>Structura AI</span>
+  </div>
+  <section id="hero-section" class="mx-auto max-w-3xl text-center">
+    <div id="zero-retention-badge" class="mb-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#263a31] bg-[#0f1914] px-3.5 py-1.5 text-[11px] font-medium tracking-[.02em] text-[#8be0b8]">
+      <span class="status-dot h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>
+      <span>Zero-Retention • DPDP Act 2023 Compliant • Files Never Stored</span>
+    </div>
+    <h1 class="text-4xl font-semibold tracking-[-.055em] text-[#f0f2f7] sm:text-[52px] sm:leading-[1.08]">Documents in.<br><span class="bg-gradient-to-r from-[#9fb5ff] to-[#79dfb4] bg-clip-text text-transparent">Decisions out.</span></h1>
+    <p class="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#9299a7]">Extract clean, structured data from PDFs in volatile RAM. Review every field, verify against the source, and export instantly—zero server storage.</p>
+  </section>
+
+  <section id="upload-panel" class="mx-auto mt-9 max-w-4xl">
+    <div class="panel p-4 sm:p-5">
+      <div id="upload-schema-zone" class="rounded-xl">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label for="preset" class="text-xs font-medium text-[#9ea6b5]">Document type</label>
+            <select id="preset" class="rounded-lg border border-[#303643] bg-[#151922] px-3 py-2 text-xs outline-none focus:border-[#8198ed]">
+              <option value="auto">Auto-detect</option><option value="invoice">GST invoice</option><option value="resume">Resume</option><option value="receipt">Receipt</option><option value="general">General</option><option value="custom">Custom schema</option>
+            </select>
+          </div>
+          <button id="custom-toggle" class="text-xs text-[#aebcff] hover:text-white">＋ Custom fields</button>
+        </div>
+        <div id="custom-box" class="mb-4 hidden rounded-xl border border-[#2b3240] bg-[#0d1016] p-3">
+          <div class="mb-2 flex items-center justify-between"><span class="text-xs font-medium text-[#c5cada]">Fields to extract</span><span class="text-[10px] text-[#747d8d]">Up to 20 · Enter or comma to add</span></div>
+          <div id="field-pills" class="flex flex-wrap gap-2"></div>
+          <input id="field-input" class="mt-2 w-full border-0 bg-transparent text-xs outline-none placeholder:text-[#646d7c]" placeholder="e.g. purchase_order_number, due date, account owner">
+        </div>
+        <label id="dropzone" tabindex="0" class="group flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#3a4251] bg-[#0c0f15] px-5 py-6 text-center transition hover:border-[#778fe9] hover:bg-[#111521] focus:outline-none focus:ring-2 focus:ring-[#718be7]/40">
+          <input id="file" type="file" accept=".pdf,application/pdf" class="hidden">
+          <span class="mb-3 grid h-10 w-10 place-items-center rounded-xl border border-[#303745] bg-[#171c26] text-[#c2ccef] group-hover:border-[#657bcc]">
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12.5v3A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span id="drop-title" class="text-sm font-medium text-[#e2e5ec]">Drop a PDF here, or <span class="text-[#a9baff]">browse files</span></span>
+          <span class="mt-1 text-[11px] text-[#7d8594]">PDF · up to 10 MB · Processed in volatile RAM only</span>
+        </label>
+      </div>
+      <div class="my-4 flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-[#656d7b]"><span class="h-px flex-1 bg-[#252a33]"></span>Or try a live sample<span class="h-px flex-1 bg-[#252a33]"></span></div>
+      <div id="sample-buttons-row" class="flex flex-wrap justify-center gap-2 rounded-xl p-1.5">
+        <button class="sample-btn pill flex items-center gap-2 rounded-full px-3 py-2 text-[11px]" data-sample="gst_invoice"><span class="text-[#83d8b0]">↗</span> Try GST Invoice</button>
+        <button class="sample-btn pill flex items-center gap-2 rounded-full px-3 py-2 text-[11px]" data-sample="software_resume"><span class="text-[#a5b8ff]">↗</span> Try Tech Resume</button>
+        <button class="sample-btn pill flex items-center gap-2 rounded-full px-3 py-2 text-[11px]" data-sample="purchase_order"><span class="text-[#d5a9ff]">↗</span> Try Purchase Order</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="progress" class="mx-auto mt-7 hidden max-w-4xl">
+    <div class="panel p-5">
+      <div class="mb-5 flex items-center justify-between"><div><p class="text-sm font-medium text-[#e3e7ef]">Processing document</p><p id="progress-caption" class="mt-1 text-[11px] text-[#858d9c]">Preparing ephemeral extraction pipeline…</p></div><span class="mono text-[10px] text-[#8e9de0]">RAM / STATELESS</span></div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div class="step current flex items-center gap-3" data-step="0"><span class="step-dot grid h-7 w-7 place-items-center rounded-full bg-[#252a34] text-[10px] text-[#aeb6c5]">01</span><span class="text-xs text-[#b8beca]">Extracting Text</span></div>
+        <div class="step flex items-center gap-3" data-step="1"><span class="step-dot grid h-7 w-7 place-items-center rounded-full bg-[#252a34] text-[10px] text-[#aeb6c5]">02</span><span class="text-xs text-[#777f8d]">AI Schema Mapping</span></div>
+        <div class="step flex items-center gap-3" data-step="2"><span class="step-dot grid h-7 w-7 place-items-center rounded-full bg-[#252a34] text-[10px] text-[#aeb6c5]">03</span><span class="text-xs text-[#777f8d]">Discarding Buffer</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workspace" class="mt-9 hidden">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+      <div><div class="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[.15em] text-[#727b8a]"><span class="h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>Stateless extraction complete</div><h2 id="result-title" class="max-w-[70vw] truncate text-xl font-semibold tracking-[-.03em] text-[#e9ecf3]"></h2><p id="result-subtitle" class="mt-1 text-xs text-[#858d9b]"></p></div>
+      <div class="workspace-actions flex flex-wrap items-center gap-2">
+        <span id="telemetry" class="mono rounded-lg border border-[#25342e] bg-[#111914] px-2.5 py-2 text-[10px] text-[#96d8b8]">—</span>
+        <button id="save-btn" class="btn-quiet rounded-lg px-3 py-2 text-xs font-medium text-[#c7ccda]">Save edits to session</button>
+        <button id="print-btn" class="btn-quiet rounded-lg px-3 py-2 text-xs font-medium text-[#c7ccda]" onclick="window.print()">Print report</button>
+        <button id="export-csv" class="btn-quiet rounded-lg px-3 py-2 text-xs font-medium text-[#c7ccda]">Export CSV</button>
+        <button id="export-json" class="btn-primary rounded-lg px-3 py-2 text-xs font-semibold">Export JSON</button>
+      </div>
+    </div>
+    <div class="workspace-grid grid min-h-[590px] grid-cols-[minmax(280px,.88fr)_minmax(400px,1.12fr)] gap-4">
+      <div class="panel preview-panel flex min-h-[590px] flex-col overflow-hidden">
+        <div class="flex items-center justify-between border-b border-[#242a34] px-4 py-3"><div class="flex items-center gap-2"><span class="grid h-6 w-6 place-items-center rounded-md bg-[#202632] text-[10px] text-[#abb9ed]">PDF</span><span id="preview-name" class="max-w-[260px] truncate text-xs font-medium text-[#c7ccd7]"></span></div><span id="preview-label" class="text-[10px] text-[#717a89]">SOURCE DOCUMENT</span></div>
+        <div id="preview-content" class="min-h-0 flex-1 bg-[#0a0c11]"></div>
+      </div>
+      <div class="panel flex min-h-[590px] flex-col overflow-hidden">
+        <div class="flex border-b border-[#242a34] px-3">
+          <button class="tab active px-3 py-3 text-xs text-[#7f8795]" data-tab="structured">Structured data</button>
+          <button class="tab px-3 py-3 text-xs text-[#7f8795]" data-tab="json">JSON output</button>
+          <button class="tab px-3 py-3 text-xs text-[#7f8795]" data-tab="api">Developer API</button>
+        </div>
+        <div id="tab-structured" class="min-h-0 flex-1 overflow-auto p-4"></div>
+        <div id="tab-json" class="hidden min-h-0 flex-1 overflow-auto p-4">
+          <div class="mb-3 flex items-center justify-between"><span class="text-xs font-medium text-[#c3c9d5]">Normalized payload</span><button id="copy-json" class="btn-quiet rounded-md px-2.5 py-1.5 text-[10px] text-[#bdc6e8]">Copy JSON</button></div><pre id="json-code" class="mono rounded-xl border border-[#252b35] bg-[#0b0e13] p-4 text-[11px] leading-5 text-[#b7c8ff]"></pre>
+        </div>
+        <div id="tab-api" class="hidden min-h-0 flex-1 overflow-auto p-4">
+          <div class="mb-4"><h3 class="text-sm font-medium text-[#e2e5ed]">Ship extraction into your app</h3><p class="mt-1 text-xs text-[#858d9b]">Call the same stateless endpoint with a multipart PDF upload.</p></div>
+          <div class="mb-2 flex items-center justify-between"><span class="text-[10px] uppercase tracking-wider text-[#7c8493]">cURL</span><button class="copy-snippet btn-quiet rounded-md px-2 py-1 text-[10px]" data-copy="curl">Copy</button></div><pre id="curl-snippet" class="mono mb-5 rounded-xl border border-[#252b35] bg-[#0b0e13] p-3 text-[10px] leading-5 text-[#b8c5ed]"></pre>
+          <div class="mb-2 flex items-center justify-between"><span class="text-[10px] uppercase tracking-wider text-[#7c8493]">Python requests</span><button class="copy-snippet btn-quiet rounded-md px-2 py-1 text-[10px]" data-copy="python">Copy</button></div><pre id="python-snippet" class="mono rounded-xl border border-[#252b35] bg-[#0b0e13] p-3 text-[10px] leading-5 text-[#b8c5ed]"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-[#1d222c] bg-[#090b10]/95 backdrop-blur-lg">
+  <div class="mx-auto flex max-w-[1480px] flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-wrap items-center gap-3.5">
+      <a href="/" class="flex items-center gap-2 text-xs font-semibold text-[#e6eaf3]">
+        <img src="/static/logo-dark.png" alt="Structura AI" class="h-6 w-auto object-contain" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+        <span hidden class="brand-fallback flex items-center gap-1.5 text-xs font-semibold"><svg width="20" height="20" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#141b36" stroke="#394a91"/><path d="M9 7h9l5 5v13H9V7Z" stroke="#91b8ff" stroke-width="1.5"/><path d="M18 7v5h5M12 17h8M12 21h8" stroke="#54dbea" stroke-width="1.5" stroke-linecap="round"/></svg>Structura AI</span>
+      </a>
+      <span class="text-xs text-[#6f7787]">© 2026 Structura AI</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[#263a31] bg-[#0f1914] px-2.5 py-1 text-[10px] font-medium text-[#8be0b8]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#42d392]"></span>
+        Zero-Retention Architecture (DPDP Act, 2023 Aligned)
+      </span>
+    </div>
+    <nav class="flex flex-wrap items-center gap-5" aria-label="Company and legal">
+      <a href="/about" data-legal-modal="about" class="text-xs font-medium text-[#98a0b0] transition hover:text-[#e9edf7]">About &amp; Mission</a>
+      <a href="/privacy" data-legal-modal="privacy" class="text-xs font-medium text-[#98a0b0] transition hover:text-[#e9edf7]">Privacy Policy</a>
+      <a href="/terms" data-legal-modal="terms" class="text-xs font-medium text-[#98a0b0] transition hover:text-[#e9edf7]">Terms &amp; Conditions</a>
+      <a href="/disclaimer" data-legal-modal="disclaimer" class="text-xs font-medium text-[#98a0b0] transition hover:text-[#e9edf7]">Disclaimer</a>
+    </nav>
+  </div>
+</footer>
+
+<div id="toast" class="fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-lg border border-[#343b49] bg-[#171b23] px-4 py-2.5 text-xs text-[#e2e6ef] shadow-2xl"></div>
+<div id="drawer-overlay" class="overlay fixed inset-0 z-40 bg-black/60"></div>
+<aside id="history-drawer" class="drawer fixed right-0 top-0 z-50 flex h-full w-full max-w-[430px] flex-col border-l border-[#292f3a] bg-[#0c0f15] shadow-2xl">
+  <div class="flex items-center justify-between border-b border-[#242a34] px-5 py-4">
+    <div>
+      <h2 class="text-sm font-semibold">Session history</h2>
+      <p id="drawer-count" class="mt-1 text-[11px] text-[#7e8795]">0 extractions in browser sessionStorage</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="clear-session-drawer" class="rounded-lg border border-[#4a282e] bg-[#1d1115] px-2.5 py-1.5 text-[11px] font-medium text-[#f1a6ad] transition hover:bg-[#2a161b]">Clear Session</button>
+      <button id="history-close" class="btn-quiet rounded-lg p-2 text-[#aeb5c2]" aria-label="Close history">✕</button>
+    </div>
+  </div>
+  <div class="border-b border-[#242a34] p-4"><input id="history-search" class="w-full rounded-lg border border-[#2c3340] bg-[#12161e] px-3 py-2.5 text-xs outline-none focus:border-[#7289dd]" placeholder="Search current session…"></div>
+  <div id="history-list" class="min-h-0 flex-1 space-y-2 overflow-auto p-4"></div>
+  <div class="border-t border-[#242a34] px-5 py-3 text-[10px] text-[#697281]">Stored strictly in local browser <span class="mono text-[#8e97a8]">sessionStorage</span>. Zero server retention.</div>
+</aside>
+
+<div id="legal-modal" class="modal-shell fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+  <div class="panel flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden shadow-2xl">
+    <div class="flex items-start justify-between gap-4 border-b border-[#232833] px-6 py-4">
+      <div>
+        <p id="legal-modal-eyebrow" class="mono text-[10px] uppercase tracking-[.15em] text-[#8ea4f5]"></p>
+        <h2 id="legal-modal-title" class="mt-1 text-lg font-semibold tracking-[-.02em] text-[#f0f3fa]"></h2>
+        <p id="legal-modal-subtitle" class="mt-1 text-xs text-[#9199a9]"></p>
+      </div>
+      <button id="legal-modal-close" class="btn-quiet shrink-0 rounded-lg px-2.5 py-1.5 text-xs text-[#aeb5c2]" aria-label="Close modal">✕</button>
+    </div>
+    <div id="legal-modal-body" class="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"></div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#232833] bg-[#0b0e14] px-6 py-3.5">
+      <span id="legal-modal-updated" class="mono text-[10px] text-[#737c8d]"></span>
+      <div class="flex items-center gap-2">
+        <a id="legal-modal-standalone" href="/privacy" class="btn-quiet rounded-lg px-3 py-1.5 text-xs font-medium text-[#b8c3e6]">Open standalone page ↗</a>
+        <button id="legal-modal-done" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tour-backdrop" class="tour-backdrop fixed inset-0 z-30 bg-[#05070c]/60"></div>
+
+<aside id="guide-controller" class="guide-panel fixed bottom-5 right-5 z-50 w-[364px] max-w-[calc(100vw-2rem)] rounded-2xl p-3.5 text-xs" aria-label="Structura Guide AI Product Tour">
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex min-w-0 items-center gap-2.5">
+      <span class="relative grid h-8 w-8 shrink-0 place-items-center rounded-full">
+        <span class="ai-orb h-7 w-7 rounded-full"></span>
+        <span class="absolute inset-0 flex items-center justify-center gap-[2px]" aria-hidden="true">
+          <span class="wave-bar h-[5px]"></span>
+          <span class="wave-bar h-[10px]"></span>
+          <span class="wave-bar h-[7px]"></span>
+          <span class="wave-bar h-[11px]"></span>
+        </span>
+      </span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold tracking-[-.01em] text-[#eef2ff]">Structura Guide</span>
+          <span id="guide-progress" class="mono rounded-md border border-[#28394f] bg-[#101928] px-1.5 py-0.5 text-[9px] text-[#7dd3fc]">READY</span>
+        </div>
+        <span id="guide-audio-mode" class="block text-[9px] text-[#7f8ba3]">Studio Voice · Autoplay Ready</span>
+      </div>
+    </div>
+    <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex items-center gap-0.5 rounded-lg border border-[#263042] bg-[#0b0f18] p-0.5" role="group" aria-label="Tour language">
+        <button id="guide-lang-en" type="button" data-guide-lang="en" class="rounded-md px-1.5 py-1 text-[10px] font-semibold transition">EN</button>
+        <button id="guide-lang-hi" type="button" data-guide-lang="hi" class="rounded-md px-1.5 py-1 text-[10px] font-semibold transition">HI</button>
+      </div>
+      <button id="guide-close" type="button" class="btn-quiet rounded-lg px-2 py-1 text-[10px] font-medium text-[#aeb7cb] hover:text-white" title="Skip or close guided tour">Skip</button>
+    </div>
+  </div>
+  <div id="guide-body" class="mt-2.5 rounded-xl border border-[#1f2837] bg-[#0b0f17]/80 px-3 py-2.5">
+    <p id="guide-step-title" class="text-[11px] font-semibold text-[#a5f3fc]">Interactive Product Tour</p>
+    <p id="guide-caption" class="mt-1 text-[11px] leading-relaxed text-[#b2bacb]">Click anywhere to start Structura AI Guided Tour</p>
+  </div>
+  <div id="guide-controls" class="mt-2.5 flex items-center justify-between gap-2">
+    <button id="guide-prev" type="button" class="btn-quiet flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#cbd3e3] disabled:opacity-40">← Prev</button>
+    <button id="guide-play" type="button" class="flex-1 rounded-lg border border-[#38bdf8]/40 bg-[#122638] px-2.5 py-1.5 text-[11px] font-semibold text-[#e0f7ff] transition hover:bg-[#17334a]">▶ Play</button>
+    <button id="guide-next" type="button" class="btn-quiet flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#cbd3e3]">Next →</button>
+  </div>
+</aside>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const labels={auto:"Auto-detect",invoice:"GST Invoice",resume:"Resume",receipt:"Receipt",general:"General",contract:"Contract",custom:"Custom schema"};
+const SESSION_KEY="structura_session_history", MAX_SESSION_ITEMS=25;
+const GUIDE_LANG_KEY="structura_guide_lang", GUIDE_DISMISSED_KEY="structura_guide_dismissed";
+let state=null, currentFile=null, objectUrl=null, customFields=[], historyRows=[], legalPages=null, toastTimer;
+let guideLang=(()=>{try{return sessionStorage.getItem(GUIDE_LANG_KEY)==="hi"?"hi":"en"}catch{return "en"}})();
+let guideDismissed=(()=>{try{return sessionStorage.getItem(GUIDE_DISMISSED_KEY)==="true"}catch{return false}})();
+const hasSpeech="speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined";
+const safeName=s=>String(s||"document").replace(/\.pdf$/i,"");
+async function api(url,opts){const r=await fetch(url,opts);if(!r.ok){let msg=r.statusText;try{const j=await r.json();msg=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail)}catch{}throw Error(msg)}return r}
+function toast(message,error=false){const t=$("#toast");t.textContent=message;t.classList.remove("hidden");t.style.borderColor=error?"#8b3a43":"#343b49";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add("hidden"),3600)}
+function renderFields(){ $("#field-pills").innerHTML=customFields.map((f,i)=>`<span class="flex items-center gap-1.5 rounded-full border border-[#36405a] bg-[#171d2a] px-2.5 py-1 text-[10px] text-[#c3cfff]">${esc(f)}<button data-remove-field="${i}" class="text-[#818ca9] hover:text-white">×</button></span>`).join("")}
+function addFields(value){value.split(",").map(x=>x.trim()).filter(Boolean).forEach(f=>{if(!customFields.includes(f)&&customFields.length<20)customFields.push(f)});renderFields()}
+function setProgress(n){$("#progress").classList.remove("hidden");$$(".step").forEach((el,i)=>{el.classList.toggle("current",i===n);el.classList.toggle("done",i<n);el.querySelector("span:last-child").className=`text-xs ${i<=n?"text-[#cbd2e2]":"text-[#777f8d]"}`});$("#progress-caption").textContent=["Reading PDF text in volatile RAM…","Mapping document values to schema…","Validating JSON and discarding server buffer…"][n]||"Complete"}
+function finishProgress(){setProgress(2);setTimeout(()=>$("#progress").classList.add("hidden"),450)}
+
+function readSessionHistory(){
+  try{const raw=sessionStorage.getItem(SESSION_KEY);const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed:[]}
+  catch{return []}
+}
+function writeSessionHistory(rows){
+  historyRows=rows.slice(0,MAX_SESSION_ITEMS);
+  try{sessionStorage.setItem(SESSION_KEY,JSON.stringify(historyRows))}catch{}
+  paintHistory();
+}
+function recordSessionEntry(item){
+  const id=item.session_id||`${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const entry={
+    session_id:id,
+    filename:item.filename||"document.pdf",
+    doc_type:item.doc_type||"general",
+    pages:item.pages||1,
+    data:item.data||{},
+    custom_fields:item.custom_fields||[],
+    provider_used:item.provider_used||item.mode||"stateless",
+    model_used:item.model_used||"—",
+    latency_ms:item.latency_ms||0,
+    field_status:item.field_status||{},
+    preview:item.preview||"",
+    created_at:item.created_at||new Date().toISOString()
+  };
+  state.session_id=id;
+  const remaining=readSessionHistory().filter(r=>r.session_id!==id);
+  writeSessionHistory([entry,...remaining]);
+}
+function clearSession(){
+  if(typeof stopAllAudio==="function")stopAllAudio();
+  try{sessionStorage.removeItem(SESSION_KEY)}catch{}
+  historyRows=[];state=null;currentFile=null;
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+  $("#file").value="";
+  $("#workspace").classList.add("hidden");
+  paintHistory();
+  setDrawer(false);
+  toast("Session cleared — local history and active workspace removed");
+}
+
+async function runExtraction(operation,preview){
+  $("#workspace").classList.add("hidden");setProgress(0);
+  try{
+    const pending=operation().then(value=>({value}),error=>({error}));
+    await new Promise(resolve=>setTimeout(resolve,220));setProgress(1);
+    await new Promise(resolve=>setTimeout(resolve,220));setProgress(2);
+    const outcome=await pending;if(outcome.error)throw outcome.error;const result=outcome.value;
+    state=result;currentFile=preview?.file||null;if(preview?.sample)preview.text=result.preview||"";
+    recordSessionEntry(result);
+    renderResult(preview);finishProgress();$("#workspace").classList.remove("hidden");
+    $("#workspace").scrollIntoView({behavior:"smooth",block:"start"});
+    announceExtractionComplete();
+  }catch(e){$("#progress").classList.add("hidden");toast(e.message,true)}
+}
+function upload(file){
+  if(!file)return;
+  if(!file.name.toLowerCase().endsWith(".pdf"))return toast("Choose a PDF file.",true);
+  if(file.size>10*1024*1024)return toast("PDF must be 10 MB or smaller.",true);
+  currentFile=file;
+  const form=new FormData();form.append("file",file);
+  const preset=$("#preset").value;form.append("doc_type",preset);
+  if(customFields.length)form.append("custom_fields",JSON.stringify(customFields));
+  runExtraction(async()=> (await api("/api/extract",{method:"POST",body:form})).json(),{file});
+}
+function runSample(name){runExtraction(async()=> (await api(`/api/extract/sample/${encodeURIComponent(name)}`,{method:"POST"})).json(),{sample:true})}
+function statusBadge(key){const status=state.field_status?.[key]?.status||"missing";const good=status==="verified";return `<span class="rounded-full border ${good?"border-[#254533] bg-[#102018] text-[#80d5a9]":"border-[#41404a] bg-[#1a1b22] text-[#a1a5b0]"} px-2 py-0.5 text-[9px]">${good?"Verified":"Missing"}</span>`}
+function renderStructured(){
+  const entries=Object.entries(state.data||{}), lineKeys=["line_items","items"];
+  $("#tab-structured").innerHTML=`<div class="mb-3 flex items-center justify-between"><div><span class="text-xs font-medium text-[#d0d5df]">Extracted fields</span><p class="mt-1 text-[10px] text-[#737c8a]">Edit values before exporting. Nothing is stored on our servers.</p></div><span class="mono text-[10px] text-[#737f93]">${entries.length} FIELDS</span></div><div class="grid gap-2 sm:grid-cols-2">${entries.map(([key,value])=>{
+    if(lineKeys.includes(key)&&Array.isArray(value))return `<div class="sm:col-span-2 rounded-xl border border-[#282e39] bg-[#0c0f15] p-3"><div class="mb-2 flex items-center justify-between"><span class="text-[11px] font-medium text-[#c5cad5]">${esc(key.replaceAll("_"," "))}</span>${statusBadge(key)}</div>${value.length?`<div class="overflow-x-auto"><table class="w-full text-left text-[10px]"><tbody>${value.map((row,i)=>`<tr class="border-t border-[#222832]">${Object.entries(row).map(([col,v])=>`<td class="p-2 text-[#b7c0d0]"><span class="block text-[9px] text-[#6e7786]">${esc(col)}</span><input data-field="${esc(key)}" data-row="${i}" data-column="${esc(col)}" class="mt-1 w-full min-w-[70px] border-b border-transparent bg-transparent outline-none focus:border-[#879df0]" value="${esc(v)}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<div class="py-2 text-[11px] text-[#6c7481]">No line items found</div>`}</div>`;
+    const object=typeof value==="object"&&value!==null, display=object?JSON.stringify(value,null,2):String(value??"");
+    return `<label class="rounded-xl border border-[#282e39] bg-[#0c0f15] p-3"><span class="mb-2 flex items-center justify-between gap-2"><span class="text-[10px] font-medium capitalize text-[#aeb6c5]">${esc(key.replaceAll("_"," "))}</span>${statusBadge(key)}</span>${object?`<textarea data-field="${esc(key)}" data-json class="mono min-h-[74px] w-full resize-y rounded-md border border-[#252b36] bg-[#10141b] p-2 text-[10px] leading-4 outline-none focus:border-[#667ed7]">${esc(display)}</textarea>`:`<input data-field="${esc(key)}" class="w-full border-b border-[#242a34] bg-transparent py-1 text-xs text-[#e0e4eb] outline-none focus:border-[#758be0]" value="${esc(display)}">`}</label>`
+  }).join("")}</div>`;
+  $("#json-code").textContent=JSON.stringify(state.data,null,2);
+}
+function renderPreview(preview){
+  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+  $("#preview-name").textContent=state.filename||"Document";
+  if(preview?.file){objectUrl=URL.createObjectURL(preview.file);$("#preview-label").textContent="LOCAL PDF PREVIEW";$("#preview-content").innerHTML=`<iframe title="PDF preview" class="h-full min-h-[540px] w-full bg-white" src="${objectUrl}"></iframe>`}
+  else{const sample=preview?.text||state.preview||"";$("#preview-label").textContent=sample.startsWith("Session extraction")?"SESSION SNAPSHOT":"SAMPLE TEXT";$("#preview-content").innerHTML=`<div class="h-full overflow-auto p-6"><div class="mx-auto max-w-[440px] rounded-md border border-[#2b303a] bg-[#f7f6f1] p-7 text-[#2a2d32] shadow-xl"><div class="mb-5 flex items-center justify-between border-b border-[#d6d5ce] pb-3"><span class="text-[10px] font-bold uppercase tracking-[.15em]">Document preview</span><span class="mono text-[9px] text-[#72757b]">DOC / LOCAL</span></div><pre class="whitespace-pre-wrap font-mono text-[10px] leading-5">${esc(sample)}</pre></div></div>`}
+}
+function renderSnippets(){
+  const base=location.origin, docType=state.doc_type||"auto";
+  const curl=`curl -X POST "${base}/api/extract" \\\n  -F "file=@document.pdf" \\\n  -F "doc_type=${docType}"${state.custom_fields?.length?` \\\n  -F 'custom_fields=${JSON.stringify(state.custom_fields)}'`:""}`;
+  const py=`import requests\n\nwith open("document.pdf", "rb") as pdf:\n    response = requests.post(\n        "${base}/api/extract",\n        files={"file": pdf},\n        data={"doc_type": "${docType}"${state.custom_fields?.length?`, "custom_fields": ${JSON.stringify(JSON.stringify(state.custom_fields))}`:""}},\n    )\nresponse.raise_for_status()\nprint(response.json())`;
+  $("#curl-snippet").textContent=curl;$("#python-snippet").textContent=py;
+}
+function renderResult(preview){
+  $("#result-title").textContent=state.filename||"Extracted document";
+  $("#result-subtitle").textContent=`${labels[state.doc_type]||state.doc_type} · ${state.pages||1} page${(state.pages||1)===1?"":"s"} · ${state.provider_used||state.mode||"—"}`;
+  $("#telemetry").textContent=`${state.provider_used||state.mode||"—"} • ${state.model_used||"—"} • ${Math.round(state.latency_ms||0)}ms`;
+  renderPreview(preview);renderStructured();renderSnippets();
+  $$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="structured"));
+  ["structured","json","api"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!=="structured"));
+}
+$("#tab-structured").addEventListener("input",e=>{
+  const el=e.target,key=el.dataset.field;if(!key)return;
+  if(el.dataset.row!==undefined){const idx=Number(el.dataset.row),col=el.dataset.column;state.data[key][idx][col]=el.value}
+  else if(el.dataset.json){try{state.data[key]=JSON.parse(el.value)}catch{return}}
+  else state.data[key]=el.value===""?null:el.value;
+  $("#json-code").textContent=JSON.stringify(state.data,null,2);
+});
+$$(".tab").forEach(button=>button.onclick=()=>{
+  $$(".tab").forEach(t=>t.classList.toggle("active",t===button));
+  ["structured","json","api"].forEach(name=>$("#tab-"+name).classList.toggle("hidden",name!==button.dataset.tab));
+});
+$("#copy-json").onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(state.data,null,2));toast("JSON copied to clipboard")};
+$$(".copy-snippet").forEach(button=>button.onclick=async()=>{await navigator.clipboard.writeText($("#"+(button.dataset.copy==="curl"?"curl-snippet":"python-snippet")).textContent);toast("Snippet copied")});
+async function download(fmt){
+  try{const response=await api(`/api/export/${fmt}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({doc_type:state.doc_type,data:state.data,custom_fields:state.custom_fields||[]})});
+    const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`${safeName(state.filename)}.${fmt}`;a.click();URL.revokeObjectURL(url)
+  }catch(e){toast(e.message,true)}
+}
+$("#export-json").onclick=()=>download("json");$("#export-csv").onclick=()=>download("csv");
+$("#save-btn").onclick=()=>{
+  if(!state)return;
+  recordSessionEntry(state);
+  toast("Edits updated in local sessionStorage");
+};
+const drawer=$("#history-drawer"),overlay=$("#drawer-overlay");
+function setDrawer(open){drawer.classList.toggle("open",open);overlay.classList.toggle("open",open)}
+$("#history-toggle").onclick=()=>{loadHistory();setDrawer(true)};
+$("#history-close").onclick=()=>setDrawer(false);
+overlay.onclick=()=>setDrawer(false);
+$("#clear-session-header").onclick=clearSession;
+$("#clear-session-drawer").onclick=clearSession;
+
+function paintHistory(){
+  const query=$("#history-search").value.toLowerCase();
+  const rows=historyRows.filter(r=>`${r.filename} ${r.doc_type}`.toLowerCase().includes(query));
+  $("#history-count").textContent=historyRows.length;
+  $("#drawer-count").textContent=`${historyRows.length} extraction${historyRows.length===1?"":"s"} in browser sessionStorage`;
+  $("#history-list").innerHTML=rows.length?rows.map(r=>`<div class="group flex items-center gap-2 rounded-xl border border-[#272d38] bg-[#11151c] p-3 hover:border-[#48516a]"><button data-open-doc="${esc(r.session_id)}" class="min-w-0 flex-1 text-left"><span class="block truncate text-xs font-medium text-[#d7dbe4]">${esc(r.filename)}</span><span class="mt-1 block text-[10px] text-[#7d8695]">${esc(labels[r.doc_type]||r.doc_type)} · ${new Date(r.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></button><button data-delete-doc="${esc(r.session_id)}" class="rounded-md px-2 py-1 text-[10px] text-[#727b88] opacity-0 hover:bg-[#2b171b] hover:text-[#ff9199] group-hover:opacity-100" title="Remove from session">Remove</button></div>`).join(""):'<div class="py-10 text-center text-xs text-[#737c8a]">No extractions in this session yet.</div>';
+}
+function loadHistory(){historyRows=readSessionHistory();paintHistory()}
+$("#history-search").oninput=paintHistory;
+$("#history-list").addEventListener("click",e=>{
+  const open=e.target.closest("[data-open-doc]"),del=e.target.closest("[data-delete-doc]");
+  if(open){
+    const doc=readSessionHistory().find(r=>r.session_id===open.dataset.openDoc);
+    if(!doc)return toast("Session item no longer available",true);
+    state={...doc,field_status:Object.keys(doc.field_status||{}).length?doc.field_status:Object.fromEntries(Object.entries(doc.data||{}).map(([key,value])=>[key,{status:value==null||value===""?"missing":"verified"}]))};
+    currentFile=null;
+    renderResult({sample:true,text:doc.preview||("Session extraction\n\n"+JSON.stringify(doc.data,null,2))});
+    $("#workspace").classList.remove("hidden");setDrawer(false);$("#workspace").scrollIntoView({behavior:"smooth"});
+  }
+  if(del){
+    writeSessionHistory(readSessionHistory().filter(r=>r.session_id!==del.dataset.deleteDoc));
+    toast("Removed from session");
+  }
+});
+
+const legalModal=$("#legal-modal");
+async function ensureLegalPages(){
+  if(legalPages)return legalPages;
+  legalPages=await (await api("/api/legal")).json();
+  return legalPages;
+}
+function renderLegalModal(page){
+  $("#legal-modal-eyebrow").textContent=page.eyebrow||"";
+  $("#legal-modal-title").textContent=page.title||"";
+  $("#legal-modal-subtitle").textContent=page.subtitle||"";
+  $("#legal-modal-updated").textContent=page.updated||"";
+  $("#legal-modal-standalone").href=`/${page.slug}`;
+  $("#legal-modal-body").innerHTML=(page.sections||[]).map(sec=>{
+    const paras=(sec.paragraphs||[]).map(p=>`<p class="mt-2 text-xs leading-6 text-[#a7afbe]">${esc(p)}</p>`).join("");
+    const bullets=sec.bullets?.length?`<ul class="mt-2.5 space-y-1.5">${sec.bullets.map(b=>`<li class="flex items-start gap-2 text-xs leading-6 text-[#a7afbe]"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#42d392]"></span><span>${esc(b)}</span></li>`).join("")}</ul>`:"";
+    return `<section class="rounded-xl border border-[#232833] bg-[#0c0f15] p-4"><h3 class="text-sm font-semibold text-[#eef1f8]">${esc(sec.heading)}</h3>${paras}${bullets}</section>`;
+  }).join("");
+}
+async function openLegalModal(slug){
+  try{
+    const pages=await ensureLegalPages();
+    const page=pages[slug];
+    if(!page)return;
+    renderLegalModal(page);
+    legalModal.classList.add("open");
+  }catch(e){
+    window.location.href=`/${slug}`;
+  }
+}
+function closeLegalModal(){legalModal.classList.remove("open")}
+$$("[data-legal-modal]").forEach(link=>link.addEventListener("click",e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  openLegalModal(link.dataset.legalModal);
+}));
+$("#legal-modal-close").onclick=closeLegalModal;
+$("#legal-modal-done").onclick=closeLegalModal;
+legalModal.addEventListener("click",e=>{if(e.target===legalModal)closeLegalModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLegalModal();setDrawer(false);if(tourActive)closeTour()}});
+
+$("#custom-toggle").onclick=()=>$("#custom-box").classList.toggle("hidden");
+$("#field-input").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();addFields(e.currentTarget.value);e.currentTarget.value=""}});
+$("#field-input").addEventListener("blur",e=>{if(e.currentTarget.value.trim()){addFields(e.currentTarget.value);e.currentTarget.value=""}});
+$("#field-pills").addEventListener("click",e=>{const b=e.target.closest("[data-remove-field]");if(b){customFields.splice(+b.dataset.removeField,1);renderFields()}});
+const drop=$("#dropzone"),fileInput=$("#file");
+fileInput.onchange=e=>{upload(e.target.files[0]);e.target.value=""};
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click()}};
+["dragenter","dragover"].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();drop.classList.add("drop-active")}));
+["dragleave","drop"].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();drop.classList.remove("drop-active")}));
+drop.addEventListener("drop",e=>upload(e.dataTransfer.files[0]));
+$$(".sample-btn").forEach(button=>button.onclick=()=>runSample(button.dataset.sample));
+api("/api/health").then(r=>r.json()).then(h=>{if(h.llm_mode==="auto")$("#system-status").textContent=h.failover_ready?"Groq + Gemini Failover Ready":"Auto mode · configure provider keys";else $("#system-status").textContent=`AI Engine · ${h.llm_mode}`}).catch(()=>$("#system-status").textContent="Engine status unavailable");
+api("/api/samples").then(r=>r.json()).then(samples=>{const byName=Object.fromEntries(samples.map(s=>[s.name,s]));$$(".sample-btn").forEach(b=>b.title=byName[b.dataset.sample]?.filename||"Try sample")}).catch(()=>{});
+ensureLegalPages().catch(()=>{});
+loadHistory();
+
+const TOUR_STEPS=[
+  {
+    target:"#hero-section",
+    title:{en:"Welcome & Zero-Retention Promise",hi:"स्वागत और ज़ीरो-रिटेंशन सुरक्षा"},
+    narration:{
+      en:"Welcome to Structura AI. Every PDF you upload is processed strictly in volatile server memory and discarded immediately, keeping your workflow aligned with India's DPDP Act 2023.",
+      hi:"Structura AI mein aapka swagat hai. Aapka har PDF keval volatile RAM mein process hota hai aur turant discard kar diya jata hai—DPDP Act 2023 ke anuroop poori privacy ke saath."
+    }
+  },
+  {
+    target:"#upload-schema-zone",
+    title:{en:"Smart PDF Upload & Custom Schema",hi:"स्मार्ट PDF अपलोड और कस्टम स्कीमा"},
+    narration:{
+      en:"Drop any text-based PDF up to 10 megabytes, choose auto-detect or a preset document type, and optionally add up to 20 custom extraction keys tailored to your schema.",
+      hi:"10 MB tak koi bhi PDF upload karein, auto-detect ya preset document type chunein, aur zaroorat ke anusaar 20 tak custom fields define karein."
+    }
+  },
+  {
+    target:"#sample-buttons-row",
+    title:{en:"One-Click Instant Samples",hi:"वन-क्लिक इंस्टेंट सैंपल्स"},
+    narration:{
+      en:"Want to test Structura AI immediately? Click any built-in sample—GST Invoice, Tech Resume, or Purchase Order—to watch structured extraction run in milliseconds.",
+      hi:"Turant test karna chahte hain? Ek click mein GST Invoice, Tech Resume, ya Purchase Order sample chalayein aur pal bhar mein structured output dekhein."
+    }
+  },
+  {
+    target:"#provider-status-badge",
+    title:{en:"Dual-LLM Failover Engine",hi:"डुअल-LLM फेलओवर इंजन"},
+    narration:{
+      en:"Behind the scenes, Structura AI uses a dual-LLM failover pipeline with Groq as primary and Google Gemini as automatic fallback for sub-second enterprise reliability.",
+      hi:"Structura AI mein Groq primary aur Google Gemini automatic fallback ke saath dual-LLM failover engine hai, jo har request par tez aur bharosemand extraction deta hai."
+    },
+    inHeader:true
+  },
+  {
+    target:"#workspace",
+    title:{en:"Split-Screen Workspace & Exports",hi:"स्प्लिट-स्क्रीन वर्कस्पेस और एक्सपोर्ट"},
+    narration:{
+      en:"Finally, review your PDF side-by-side with extracted fields, edit any value inline, inspect raw JSON or API snippets, and export clean CSV or JSON files in one click.",
+      hi:"Ant mein, source PDF ke saath extracted fields ko verify karein, kisi bhi value ko inline edit karein, aur ek click mein clean JSON ya CSV export download karein."
+    },
+    ensureVisible:true
+  }
+];
+
+const guidePanel=$("#guide-controller"), guideProgress=$("#guide-progress"), guideStepTitle=$("#guide-step-title");
+const guideCaption=$("#guide-caption"), guideAudioMode=$("#guide-audio-mode"), guidePlayBtn=$("#guide-play");
+const guidePrevBtn=$("#guide-prev"), guideNextBtn=$("#guide-next"), guideCloseBtn=$("#guide-close");
+const tourBackdrop=$("#tour-backdrop");
+const missingAudioUrls=new Set();
+
+let tourActive=false, tourStarted=false, tourPaused=false, tourStepIndex=0, playbackToken=0;
+let activeAudio=null, advanceTimer=null, activeSpotlightEl=null, tourOpenedWorkspacePreview=false;
+
+function showTourWorkspacePreview(){
+  if(state||!$("#workspace").classList.contains("hidden"))return;
+  tourOpenedWorkspacePreview=true;
+  state={
+    isTourPreview:true,
+    filename:"sample-gst-invoice.pdf",
+    doc_type:"invoice",
+    pages:1,
+    provider_used:"groq",
+    model_used:"openai/gpt-oss-20b",
+    latency_ms:184,
+    custom_fields:[],
+    preview:"NORTHSTAR INDUSTRIAL SUPPLIES\nTAX INVOICE\nInvoice No: GST-2025-0418\nDate: 18/04/2025\nGSTIN: 27AABCU9603R1ZM\nSubtotal: 6800.00\nCGST: 612.00\nSGST: 612.00\nTotal: 8024.00",
+    data:{
+      vendor_name:"NORTHSTAR INDUSTRIAL SUPPLIES",
+      invoice_number:"GST-2025-0418",
+      date:"18/04/2025",
+      gstin:"27AABCU9603R1ZM",
+      subtotal:6800.0,
+      tax_amount:1224.0,
+      total_amount:8024.0,
+      line_items:[{description:"Precision valve assembly",quantity:4,unit_price:1250,amount:5000}]
+    },
+    field_status:{
+      vendor_name:{status:"verified"},invoice_number:{status:"verified"},date:{status:"verified"},
+      gstin:{status:"verified"},subtotal:{status:"verified"},tax_amount:{status:"verified"},
+      total_amount:{status:"verified"},line_items:{status:"verified"}
+    }
+  };
+  renderResult({sample:true,text:state.preview});
+  $("#workspace").classList.remove("hidden");
+}
+function clearTourWorkspacePreview(){
+  if(tourOpenedWorkspacePreview&&(!state||state.isTourPreview)){
+    state=null;
+    $("#workspace").classList.add("hidden");
+  }
+  tourOpenedWorkspacePreview=false;
+}
+function clearSpotlight(){
+  if(activeSpotlightEl){
+    activeSpotlightEl.classList.remove("tour-spotlight","tour-force-flex");
+    activeSpotlightEl=null;
+  }
+}
+function applySpotlight(step){
+  clearSpotlight();
+  if(step.ensureVisible)showTourWorkspacePreview();
+  const el=$(step.target);
+  if(!el)return;
+  if(step.inHeader)el.classList.add("tour-force-flex");
+  el.classList.add("tour-spotlight");
+  activeSpotlightEl=el;
+  if(step.inHeader){window.scrollTo({top:0,behavior:"smooth"})}
+  else{el.scrollIntoView({behavior:"smooth",block:"center"})}
+}
+function setSpeakingState(speaking,modeLabel){
+  guidePanel.classList.toggle("speaking",Boolean(speaking));
+  if(modeLabel)guideAudioMode.textContent=modeLabel;
+}
+function stopAllAudio(){
+  playbackToken++;
+  clearTimeout(advanceTimer);advanceTimer=null;
+  if(activeAudio){
+    activeAudio.onplaying=null;activeAudio.onended=null;activeAudio.onerror=null;
+    activeAudio.pause();activeAudio.currentTime=0;activeAudio=null;
+  }
+  if(hasSpeech)window.speechSynthesis.cancel();
+  setSpeakingState(false);
+}
+function pickSmartVoice(langCode){
+  if(!hasSpeech)return null;
+  const voices=window.speechSynthesis.getVoices()||[];
+  if(!voices.length)return null;
+  const preferredNames=langCode==="hi"
+    ?["Google हिन्दी","Microsoft Swara Online (Natural)","Microsoft Madhur Online (Natural)"]
+    :["Google UK English Female","Microsoft Neerja Online (Natural)","Microsoft Aria Online (Natural)","Google US English"];
+  for(const target of preferredNames){
+    const exact=voices.find(v=>v.name.toLowerCase()===target.toLowerCase())||voices.find(v=>v.name.toLowerCase().includes(target.toLowerCase()));
+    if(exact)return exact;
+  }
+  const langPrefs=langCode==="hi"?["hi-in","hi","en-in"]:["en-in","en-gb","en-us","en"];
+  for(const prefix of langPrefs){
+    const match=voices.find(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith(prefix));
+    if(match)return match;
+  }
+  return voices[0];
+}
+function scheduleNextStep(token){
+  if(!tourActive||tourPaused||token!==playbackToken)return;
+  clearTimeout(advanceTimer);
+  advanceTimer=setTimeout(()=>{
+    if(!tourActive||tourPaused||token!==playbackToken)return;
+    if(tourStepIndex<TOUR_STEPS.length-1){goToStep(tourStepIndex+1)}
+    else{completeTour()}
+  },650);
+}
+function speakWithSynthesis(text,langCode,token,autoAdvance=true){
+  if(!hasSpeech){
+    setSpeakingState(false,"Visual Tour (Speech Unavailable)");
+    return;
+  }
+  if(token!==playbackToken)return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang=langCode==="hi"?"hi-IN":"en-US";
+  utterance.rate=0.98;
+  utterance.pitch=1.02;
+  const chosen=pickSmartVoice(langCode);
+  if(chosen)utterance.voice=chosen;
+  utterance.onstart=()=>{
+    if(token!==playbackToken)return;
+    setSpeakingState(true,chosen?`Neural Voice · ${chosen.name.split(" ").slice(0,3).join(" ")}`:`Neural Voice (${langCode.toUpperCase()})`);
+  };
+  utterance.onend=()=>{
+    if(token!==playbackToken)return;
+    setSpeakingState(false);
+    if(autoAdvance)scheduleNextStep(token);
+  };
+  utterance.onerror=()=>{
+    if(token!==playbackToken)return;
+    setSpeakingState(false);
+  };
+  window.speechSynthesis.speak(utterance);
+}
+function playStepNarration(stepIdx){
+  stopAllAudio();
+  const token=playbackToken;
+  const step=TOUR_STEPS[stepIdx];
+  const text=step.narration[guideLang]||step.narration.en;
+  const mp3Url=`/static/audio/${guideLang}/step-${stepIdx+1}.mp3`;
+  if(missingAudioUrls.has(mp3Url)){
+    speakWithSynthesis(text,guideLang,token,true);
+    return;
+  }
+  const audio=new Audio(mp3Url);
+  activeAudio=audio;
+  audio.onplaying=()=>{
+    if(token!==playbackToken)return;
+    setSpeakingState(true,`Studio Audio (${guideLang.toUpperCase()})`);
+  };
+  audio.onended=()=>{
+    if(token!==playbackToken)return;
+    activeAudio=null;
+    setSpeakingState(false);
+    scheduleNextStep(token);
+  };
+  audio.onerror=()=>{
+    if(token!==playbackToken)return;
+    missingAudioUrls.add(mp3Url);
+    activeAudio=null;
+    speakWithSynthesis(text,guideLang,token,true);
+  };
+  const playPromise=audio.play();
+  if(playPromise&&typeof playPromise.catch==="function"){
+    playPromise.catch(()=>{
+      if(token!==playbackToken)return;
+      missingAudioUrls.add(mp3Url);
+      activeAudio=null;
+      speakWithSynthesis(text,guideLang,token,true);
+    });
+  }
+}
+function renderGuideUI(){
+  $$("[data-guide-lang]").forEach(btn=>{
+    const active=btn.dataset.guideLang===guideLang;
+    btn.className=`rounded-md px-1.5 py-1 text-[10px] font-semibold transition ${active?"bg-[#1d354f] text-[#a5f3fc]":"text-[#7d8698] hover:text-[#cbd3e6]"}`;
+    btn.setAttribute("aria-pressed",active?"true":"false");
+  });
+  if(!tourActive){
+    guideProgress.textContent=guideDismissed?"PAUSED":"READY";
+    guideStepTitle.textContent="Interactive Product Tour";
+    guideCaption.textContent=guideDismissed?"Click 'Start AI Tour' in the navbar anytime to replay.":"Click anywhere to start Structura AI Guided Tour";
+    guidePlayBtn.textContent="▶ Start Tour";
+    guidePrevBtn.disabled=true;
+    guideNextBtn.textContent="Step 1 →";
+    guideCloseBtn.textContent=guideDismissed?"Hide":"Skip";
+    return;
+  }
+  const step=TOUR_STEPS[tourStepIndex];
+  guideProgress.textContent=`${tourStepIndex+1} / ${TOUR_STEPS.length}`;
+  guideStepTitle.textContent=step.title[guideLang]||step.title.en;
+  guideCaption.textContent=step.narration[guideLang]||step.narration.en;
+  guidePlayBtn.textContent=tourPaused?"▶ Resume":"⏸ Pause";
+  guidePrevBtn.disabled=tourStepIndex===0;
+  guideNextBtn.textContent=tourStepIndex===TOUR_STEPS.length-1?"Finish ✓":"Next →";
+  guideCloseBtn.textContent="Close";
+}
+function goToStep(index){
+  tourStepIndex=Math.max(0,Math.min(TOUR_STEPS.length-1,index));
+  tourActive=true;tourStarted=true;tourPaused=false;
+  guidePanel.classList.remove("hidden");
+  tourBackdrop.classList.add("open");
+  applySpotlight(TOUR_STEPS[tourStepIndex]);
+  renderGuideUI();
+  playStepNarration(tourStepIndex);
+}
+function startTour(index=0){
+  guideDismissed=false;
+  try{sessionStorage.removeItem(GUIDE_DISMISSED_KEY)}catch{}
+  goToStep(index);
+}
+function completeTour(){
+  stopAllAudio();
+  tourActive=false;tourPaused=false;
+  tourBackdrop.classList.remove("open");
+  clearSpotlight();
+  clearTourWorkspacePreview();
+  guideDismissed=true;
+  try{sessionStorage.setItem(GUIDE_DISMISSED_KEY,"true")}catch{}
+  renderGuideUI();
+  toast("Guided tour complete — try uploading a PDF or clicking a sample!");
+}
+function closeTour(){
+  stopAllAudio();
+  tourActive=false;tourStarted=true;tourPaused=false;
+  guideDismissed=true;
+  try{sessionStorage.setItem(GUIDE_DISMISSED_KEY,"true")}catch{}
+  tourBackdrop.classList.remove("open");
+  clearSpotlight();
+  clearTourWorkspacePreview();
+  guidePanel.classList.add("hidden");
+}
+function togglePlayPause(){
+  if(!tourActive){startTour(0);return}
+  if(tourPaused){
+    tourPaused=false;
+    renderGuideUI();
+    playStepNarration(tourStepIndex);
+  }else{
+    tourPaused=true;
+    stopAllAudio();
+    guideAudioMode.textContent="Tour Paused";
+    renderGuideUI();
+  }
+}
+function setGuideLang(lang){
+  guideLang=lang==="hi"?"hi":"en";
+  try{sessionStorage.setItem(GUIDE_LANG_KEY,guideLang)}catch{}
+  renderGuideUI();
+  if(tourActive&&!tourPaused)playStepNarration(tourStepIndex);
+}
+function announceExtractionComplete(){
+  if(tourActive||guideDismissed)return;
+  const token=++playbackToken;
+  speakWithSynthesis("Extraction complete. Your structured data is ready for review and export.","en",token,false);
+}
+
+$("#start-tour-btn").addEventListener("click",()=>startTour(0));
+guidePlayBtn.addEventListener("click",togglePlayPause);
+guidePrevBtn.addEventListener("click",()=>{if(tourActive&&tourStepIndex>0)goToStep(tourStepIndex-1)});
+guideNextBtn.addEventListener("click",()=>{
+  if(!tourActive){startTour(0);return}
+  if(tourStepIndex<TOUR_STEPS.length-1)goToStep(tourStepIndex+1);
+  else completeTour();
+});
+guideCloseBtn.addEventListener("click",closeTour);
+$$("[data-guide-lang]").forEach(btn=>btn.addEventListener("click",()=>setGuideLang(btn.dataset.guideLang)));
+document.addEventListener("click",e=>{
+  if(tourStarted||tourActive||guideDismissed)return;
+  if(e.target.closest("#guide-controller")||e.target.closest("#start-tour-btn"))return;
+  startTour(0);
+});
+if(hasSpeech&&"onvoiceschanged" in window.speechSynthesis)window.speechSynthesis.onvoiceschanged=()=>{};
+if(guideDismissed)guidePanel.classList.add("hidden");
+renderGuideUI();
+</script>
+</body>
+</html>
